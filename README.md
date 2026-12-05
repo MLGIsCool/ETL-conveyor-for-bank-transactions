@@ -8,14 +8,15 @@
 
 ## Технологический стек
 
-- **Язык программирования**: Python 3.12
-- **Обработка данных**: Pandas 2.0+, scikit-learn 1.4+
-- **Контроль качества**: Great Expectations 1.2+
-- **Оркестрация**: Apache Airflow 2.10.5
-- **Хранилище данных (DWH)**: PostgreSQL 17
-- **Data Lake**: SeaweedFS (S3-совместимое хранилище)
-- **Контейнеризация**: Docker + Docker Compose
-- **Тестирование**: pytest 8.0+
+| Компонент | Технология | Назначение |
+|---|---|---|
+| Язык | Python 3.12 | Реализация модулей ETL |
+| Обработка | Pandas 2.1 | Трансформация данных в памяти |
+| Хранилище | PostgreSQL 17 | DWH, схема «звезда» |
+| Data Lake | SeaweedFS | S3-совместимый архив |
+| Оркестрация | Apache Airflow 2.10 | Управление DAG |
+| Качество | Great Expectations | Валидация бизнес-правил |
+| Тесты | pytest 7.0+ | Модульные и интеграционные |
 
 ## Архитектура
 
@@ -194,25 +195,17 @@ docker compose down
 # Остановка с удалением томов (полная очистка)
 docker compose down -v
 ```
-### Переменные окружения
-Основные параметры настраиваются через файл .env:
+## Переменные окружения (.env)
 
-
-Переменная      Описание              По умолчанию
-
-POSTGRES_USER  Пользователь  PostgreSQL   bank
-
-POSTGRES_PASSWORD  Пароль PostgreSQL    bank
-
-POSTGRES_DB   Имя базы данных   bank_dwh
-
-S3_ENDPOINT   Endpoint S3-хранилища   http://s3:8333
-
-S3_ACCESS_KEY   Ключ доступа S3   dev
-
-S3_SECRET_KEY   Секретный ключ S3   dev
-
-S3_BUCKET   Имя бакета S3   bank-datalake
+| Переменная | Описание | По умолчанию |
+|---|---|---|
+| `POSTGRES_USER` | Пользователь PostgreSQL | `bank` |
+| `POSTGRES_PASSWORD` | Пароль PostgreSQL | `bank` |
+| `POSTGRES_DB` | Имя базы данных | `bank_dwh` |
+| `S3_ENDPOINT` | Endpoint S3-хранилища | `http://s3:8333` |
+| `S3_ACCESS_KEY` | Ключ доступа S3 | `dev` |
+| `S3_SECRET_KEY` | Секретный ключ S3 | `dev` |
+| `S3_BUCKET` | Имя бакета S3 | `bank-datalake` |
 
 ### Особенности реализации
 ### Обработка ошибок
