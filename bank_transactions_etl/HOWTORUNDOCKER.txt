@@ -1,0 +1,23 @@
+Запуск:
+docker compose up -d
+docker compose exec airflow-scheduler airflow dags pause bank_etl
+
+Тесты:
+docker compose exec airflow-scheduler pytest /opt/airflow/tests --ignore=/opt/airflow/tests/test_performance.py -v
+docker compose exec airflow-scheduler pytest /opt/airflow/tests/test_performance.py -v
+
+Все тесты:
+docker compose exec airflow-scheduler pytest /opt/airflow/tests --cov=src --cov-report=term-missing -v
+
+Чистка базы, включить DAG и загрузку:
+docker compose exec postgres psql -U bank -d bank_dwh -c "TRUNCATE dwh.fact_transactions, dwh.daily_channel_stats, dwh.dim_customers, dwh.dim_channels, dwh.dim_devices, dwh.dim_merchants, dwh.dim_locations"
+docker compose exec airflow-scheduler airflow dags unpause bank_etl
+docker compose exec airflow-scheduler airflow dags trigger bank_etl
+
+Результат:
+docker compose exec airflow-scheduler airflow dags list-runs -d bank_etl
+docker compose exec postgres psql -U bank -d bank_dwh -c "SELECT COUNT(*), MIN(transaction_date), MAX(transaction_date) FROM dwh.fact_transactions"
+docker compose exec postgres psql -U bank -d bank_dwh -c "SELECT COUNT(*) FROM dwh.daily_channel_stats"
+
+Снос:
+docker compose down -v

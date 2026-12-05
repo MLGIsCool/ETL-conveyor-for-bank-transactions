@@ -23,7 +23,7 @@ def run():
     last_date = cur.fetchone()[0]
     conn.close()
 
-    # 3. Если данные уже грузились — берём только новые строки
+    # 3. Если данные уже грузились – берём только новые строки
     if last_date is not None:
         df = df[df["TransactionDate"] > last_date]
 
