@@ -23,8 +23,8 @@
 
 1. **Extract**: Извлечение данных из CSV-файла с поддержкой полной и инкрементальной загрузки
 2. **Transform**: Очистка, валидация, нормализация и обогащение данных
-3. **Load**: Загрузка в DWH (PostgreSQL) и Data Lake (S3)
-4. **Quality**: Контроль качества данных через Great Expectations
+3. **Quality**: Контроль качества данных через Great Expectations
+4. **Load**: Загрузка в DWH (PostgreSQL) и Data Lake (S3)
 
 ### Схема данных
 
@@ -41,7 +41,7 @@ bank_transactions_etl/
 
 ├── Dockerfile # Образ для Airflow
 
-├── .env # Переменные окружения
+├── .env # Секреты и параметры подключения (вне Git)
 
 ├── requirements.txt # Python-зависимости
 
@@ -79,7 +79,7 @@ bank_transactions_etl/
 
 │
 
-├── tests/ # Модульные тесты
+├── tests/ # Модульные, интеграционные и системные тесты
 
 │
 
@@ -102,8 +102,8 @@ bank_transactions_etl/
 
 ### 1. Клонирование проекта
 ```bash
-git clone <repository-url>
-cd bank_transactions_etl
+git clone https://github.com/MLGIsCool/ETL-conveyor-for-bank-transactions.git
+cd ETL-conveyor-for-bank-transactions/bank_transactions_etl
 ```
 ### 2. Подготовка данных
 Поместите CSV-файл в директорию data/raw/:
@@ -114,7 +114,7 @@ cp /path/to/your/bank_transactions.csv data/raw/
 TransactionID, AccountID, TransactionAmount, TransactionDate
 TransactionType, Channel, Location, CustomerAge
 CustomerOccupation, LoginAttempts, AccountBalance
-DeviceID, MerchantID, IPAddress, TransactionDuration
+DeviceID, MerchantID, IP Address, TransactionDuration
 
 ### 3. Создание необходимых директорий
 ```bash
@@ -175,10 +175,7 @@ for obj in resp.get('Contents', []):
 ### Инкрементальная загрузка
 При повторных запусках конвейер обрабатывает только новые транзакции (позже максимальной даты в DWH). Это реализовано через механизм watermark.
 ### Полная перезагрузка
-Для принудительной полной загрузки установите переменную окружения:
-```bash
-FORCE_FULL_LOAD=true docker compose exec airflow-scheduler airflow dags trigger bank_etl
-```
+Для принудительной полной загрузки очистите таблицу фактов вручную: TRUNCATE dwh.fact_transactions CASCADE, затем запустите DAG.
 ### Тестирование
 ### Запуск модульных тестов
 ```bash
@@ -189,7 +186,7 @@ docker compose exec airflow-scheduler pytest /opt/airflow/tests -v
 Полнота данных (отсутствие пропусков в ключевых полях)
 Уникальность идентификаторов
 Соответствие бизнес-правилам (сумма > 0, допустимые значения типов)
-При нарушении проверок пайплайн останавливается до этапа загрузки.
+Задача quality падает, задача load не запускается 
 ### Остановка проекта
 ```bash
 # Остановка контейнеров
@@ -199,6 +196,7 @@ docker compose down -v
 ```
 ### Переменные окружения
 Основные параметры настраиваются через файл .env:
+
 
 Переменная      Описание              По умолчанию
 
@@ -241,9 +239,9 @@ UPSERT-операциям в PostgreSQL (INSERT ... ON CONFLICT DO UPDATE)
 
 Легко добавлять новые источники данных
 
-Переходить на распределённую обработку (PySpark) без изменения кода
+Допускает замену Pandas на PySpark при росте объёмов
 
 Лицензия
 
-Учебный проект, разработан в рамках курсовой работы по дисциплине "Инжиниринг данных".
+Учебный проект, разработан в рамках курсовой работы по дисциплине "Инжиниринг данных". Проект распространяется без лицензии (учебная работа).
 
